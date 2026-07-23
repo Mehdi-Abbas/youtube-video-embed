@@ -2,22 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>YouTube Short Link → Embed Generator</title>
+<title>YouTube Link → Embed Generator</title>
 <style>
-    body { font-family: Arial, sans-serif; max-width: 650px; margin: 50px auto; }
-    input, textarea { width: 100%; padding: 10px; margin-top: 10px; }
-    button { margin-top: 10px; padding: 10px 15px; cursor: pointer; }
-    pre { background: #f3f3f3; padding: 15px; white-space: pre-wrap; border-radius: 5px; }
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 650px;
+        margin: 50px auto;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        box-sizing: border-box;
+    }
+
+    .button-group {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+    }
+
+    button {
+        padding: 10px 15px;
+        cursor: pointer;
+    }
+
+    pre {
+        background: #f3f3f3;
+        padding: 15px;
+        white-space: pre-wrap;
+        border-radius: 5px;
+        margin-top: 10px;
+    }
 </style>
 </head>
 <body>
 
-<h2>YouTube Short Link → Responsive Embed</h2>
+<h2>YouTube Link → Responsive Embed Generator</h2>
 
-<label>Paste YouTube Link (youtu.be or normal link):</label>
-<input type="text" id="youtubeLink" placeholder="e.g. https://youtu.be/KJW8YHI8R23">
+<label>Paste YouTube Link (youtu.be, watch, or live):</label>
+<input
+    type="text"
+    id="youtubeLink"
+    placeholder="e.g. https://youtu.be/KJW8YHI8R23">
 
-<button onclick="generateEmbed()">Generate Embed Code</button>
+<div class="button-group">
+    <button onclick="generateEmbed()">Generate Embed Code</button>
+    <button onclick="clearLink()">Clear</button>
+</div>
 
 <h3>Output:</h3>
 <pre id="output"></pre>
@@ -26,35 +59,38 @@
 
 <script>
 function generateEmbed() {
-    let link = document.getElementById("youtubeLink").value.trim();
-    if (!link) return;
+    const link = document.getElementById("youtubeLink").value.trim();
 
-    // Extract video ID from different YouTube URL formats
-let videoId = "";
+    if (!link) {
+        alert("Please enter a YouTube link.");
+        return;
+    }
 
-if (link.includes("youtu.be/")) {
-    // https://youtu.be/QWELRK5bqDY
-    videoId = link.split("youtu.be/")[1].split("?")[0];
-} else if (link.includes("/live/")) {
-    // https://www.youtube.com/live/im-L3H3stDQ
-    videoId = link.split("/live/")[1].split("?")[0];
-} else if (link.includes("v=")) {
-    // https://www.youtube.com/watch?v=QWELRK5bqDY
-    videoId = link.split("v=")[1].split("&")[0];
-} else {
-    alert("Invalid YouTube link");
-    return;
-}
+    let videoId = "";
+
+    if (link.includes("youtu.be/")) {
+        // https://youtu.be/QWELRK5bqDY
+        videoId = link.split("youtu.be/")[1].split("?")[0];
+    } else if (link.includes("/live/")) {
+        // https://www.youtube.com/live/im-L3H3stDQ
+        videoId = link.split("/live/")[1].split("?")[0];
+    } else if (link.includes("v=")) {
+        // https://www.youtube.com/watch?v=QWELRK5bqDY
+        videoId = link.split("v=")[1].split("&")[0];
+    } else {
+        alert("Invalid YouTube link.");
+        return;
+    }
 
     const embedCode = `
-<div
-  style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%;">
+<div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%;">
   <iframe
     style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
-    title="YouTube video player" src="https://www.youtube.com/embed/${videoId}"
+    title="YouTube video player"
+    src="https://www.youtube.com/embed/${videoId}"
     frameborder="0"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    allowfullscreen="allowfullscreen"
+    allowfullscreen
     referrerpolicy="strict-origin-when-cross-origin">
   </iframe>
 </div>`;
@@ -62,8 +98,19 @@ if (link.includes("youtu.be/")) {
     document.getElementById("output").textContent = embedCode.trim();
 }
 
+function clearLink() {
+    document.getElementById("youtubeLink").value = "";
+    document.getElementById("youtubeLink").focus();
+}
+
 function copyToClipboard() {
     const text = document.getElementById("output").textContent;
+
+    if (!text) {
+        alert("Nothing to copy.");
+        return;
+    }
+
     navigator.clipboard.writeText(text).then(() => {
         alert("Copied to clipboard!");
     });
