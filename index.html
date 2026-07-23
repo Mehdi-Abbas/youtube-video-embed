@@ -29,17 +29,22 @@ function generateEmbed() {
     let link = document.getElementById("youtubeLink").value.trim();
     if (!link) return;
 
-    // Extract video ID from youtu.be or normal youtube link
-    let videoId = "";
+    // Extract video ID from different YouTube URL formats
+let videoId = "";
 
-    if (link.includes("youtu.be/")) {
-        videoId = link.split("youtu.be/")[1].split("?")[0];
-    } else if (link.includes("v=")) {
-        videoId = link.split("v=")[1].split("&")[0];
-    } else {
-        alert("Invalid YouTube link");
-        return;
-    }
+if (link.includes("youtu.be/")) {
+    // https://youtu.be/QWELRK5bqDY
+    videoId = link.split("youtu.be/")[1].split("?")[0];
+} else if (link.includes("/live/")) {
+    // https://www.youtube.com/live/im-L3H3stDQ
+    videoId = link.split("/live/")[1].split("?")[0];
+} else if (link.includes("v=")) {
+    // https://www.youtube.com/watch?v=QWELRK5bqDY
+    videoId = link.split("v=")[1].split("&")[0];
+} else {
+    alert("Invalid YouTube link");
+    return;
+}
 
     const embedCode = `
 <div
